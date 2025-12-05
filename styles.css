@@ -593,6 +593,29 @@ body {
         align-items: center;
     }
     
+    .search-container {
+        flex-wrap: wrap;
+        border-radius: 20px;
+        padding: 12px;
+    }
+    
+    .search-input {
+        width: 100%;
+        min-width: 0;
+        margin-bottom: 10px;
+        padding: 10px;
+    }
+    
+    .search-btn {
+        width: 100%;
+        padding: 12px 20px;
+        margin-top: 5px;
+    }
+    
+    .search-icon {
+        display: none;
+    }
+    
     .forecast-grid {
         grid-template-columns: repeat(2, 1fr);
     }
@@ -611,6 +634,18 @@ body {
 }
 
 @media (max-width: 480px) {
+    .search-container {
+        padding: 10px;
+    }
+    
+    .search-input {
+        font-size: 14px;
+    }
+    
+    .search-btn {
+        font-size: 13px;
+    }
+    
     .forecast-grid {
         grid-template-columns: 1fr;
     }
