@@ -1,4 +1,6 @@
 const API_KEY = "26ca4d17ab7073188de43040d3cbaf93";
+let map;
+let currentMarker = null;
 
 // Initialize map when DOM is loaded
 document.addEventListener('DOMContentLoaded', function() {
@@ -8,7 +10,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }, 100);
     
     // Initialize map centered on Rwanda
-    const map = L.map('map').setView([-1.9403, 29.8739], 8);
+    map = L.map('map').setView([-1.9403, 29.8739], 8);
     
     // Add tile layer
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -23,8 +25,6 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Restrict map to Rwanda region
     map.setMaxBounds(rwandaBounds);
-    
-    let currentMarker = null;
 
     // Map click event
     map.on('click', function(e) {
@@ -58,6 +58,68 @@ document.addEventListener('DOMContentLoaded', function() {
                 getWeatherData(city.lat, city.lon, `${city.name}, ${city.province}`);
             });
     });
+});
+
+// Search for city by name
+async function searchCity() {
+    const cityName = document.getElementById('citySearch').value.trim();
+    
+    if (!cityName) {
+        showError('Please enter a city or town name.');
+        return;
+    }
+    
+    showLoading();
+    
+    try {
+        // Use OpenWeatherMap Geocoding API to find the city
+        const geocodeUrl = `https://api.openweathermap.org/geo/1.0/direct?q=${encodeURIComponent(cityName)},RW&limit=5&appid=${API_KEY}`;
+        const response = await fetch(geocodeUrl);
+        
+        if (!response.ok) {
+            throw new Error(`Geocoding API error: ${response.status}`);
+        }
+        
+        const locations = await response.json();
+        
+        if (locations.length === 0) {
+            showError(`City "${cityName}" not found in Rwanda. Please try another name or check spelling.`);
+            return;
+        }
+        
+        // Use the first result
+        const location = locations[0];
+        const lat = location.lat;
+        const lon = location.lon;
+        const locationName = `${location.name}${location.state ? ', ' + location.state : ''}, Rwanda`;
+        
+        // Update map view and add marker
+        if (map) {
+            map.setView([lat, lon], 12);
+            if (currentMarker) {
+                map.removeLayer(currentMarker);
+            }
+            currentMarker = L.marker([lat, lon]).addTo(map);
+        }
+        
+        // Get weather for the location
+        await getWeatherData(lat, lon, locationName);
+        
+    } catch (error) {
+        showError('Failed to search for city. Please try again. Error: ' + error.message);
+    }
+}
+
+// Allow Enter key to trigger search
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('citySearch');
+    if (searchInput) {
+        searchInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchCity();
+            }
+        });
+    }
 });
 
 // Toggle custom coordinates form
